@@ -5,28 +5,36 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,8 +46,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -47,38 +61,58 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            StrengthMachinesApp()
-        }
+        setContent { StrengthMachinesDashboard() }
     }
 }
 
 data class Exercise(
+    val id: String,
     val name: String,
+    val shortName: String,
     val targetSets: Int,
     val reps: String,
     val restSeconds: Int,
-    val note: String = "",
+    val focus: String,
+    val note: String,
+    val imageRes: Int,
     val exerciseTimerSeconds: Int? = null
 )
 
-data class Workout(
-    val id: String,
-    val title: String,
-    val exercises: List<Exercise>
+data class Workout(val id: String, val title: String, val exercises: List<Exercise>)
+
+data class ActiveTimer(
+    val exerciseId: String,
+    val label: String,
+    val remaining: Int,
+    val totalSeconds: Int,
+    val action: TimerAction
 )
+
+sealed class TimerAction {
+    data object WarmupComplete : TimerAction()
+    data class RepSetComplete(val exerciseId: String, val setsDone: Int, val totalSets: Int) : TimerAction()
+    data class TimedSetComplete(val exerciseId: String, val setsDone: Int, val totalSets: Int, val restSeconds: Int) : TimerAction()
+    data object RestOnly : TimerAction()
+}
+
+private val green = Color(0xFF16A34A)
+private val darkGreen = Color(0xFF047857)
+private val navy = Color(0xFF061526)
+private val navySoft = Color(0xFF0B2239)
+private val pageBg = Color(0xFFF6F8FB)
+private val muted = Color(0xFF64748B)
 
 private val workoutA = Workout(
     id = "A",
     title = "Workout A",
     exercises = listOf(
-        Exercise("Machine Leg Press", 3, "10–12 reps", 120),
-        Exercise("Seated or Lying Leg Curl", 3, "10–12 reps", 90),
-        Exercise("Lat Pulldown to Chest", 3, "10–12 reps", 120),
-        Exercise("Machine Chest Press", 3, "8–12 reps", 120),
-        Exercise("Machine Shoulder Press", 2, "10–12 reps", 90),
-        Exercise("Cable Triceps Pushdown", 2, "12–15 reps", 60),
-        Exercise("Plank", 3, "20–40 seconds", 60, "Use the timer. When the final plank timer finishes, this exercise is marked complete.", 40)
+        Exercise("a-leg-press", "Leg Press Machine", "Leg Press", 3, "10–12 reps", 90, "Quads, glutes, hamstrings", "Keep your back flat on the pad and do not lock your knees at the top.", R.drawable.a_leg_press),
+        Exercise("a-leg-curl", "Seated or Lying Leg Curl", "Leg Curl", 3, "10–12 reps", 75, "Hamstrings", "Control the weight on the way back. No swinging.", R.drawable.a_leg_curl),
+        Exercise("a-lat-pulldown", "Lat Pulldown to Chest", "Lat Pulldown", 3, "10–12 reps", 90, "Back and biceps", "Pull elbows down, keep chest tall, and avoid leaning too far back.", R.drawable.a_lat_pulldown),
+        Exercise("a-chest-press", "Machine Chest Press", "Chest Press", 3, "8–12 reps", 90, "Chest, shoulders, triceps", "Set the handles near chest height and press with controlled speed.", R.drawable.a_chest_press),
+        Exercise("a-shoulder-press", "Machine Shoulder Press", "Shoulder Press", 2, "10–12 reps", 75, "Shoulders and triceps", "Keep ribs down and avoid shrugging your shoulders.", R.drawable.a_shoulder_press),
+        Exercise("a-triceps", "Cable Triceps Pushdown", "Triceps Pushdown", 2, "12–15 reps", 60, "Triceps", "Keep elbows near your body and finish with straight arms.", R.drawable.a_triceps),
+        Exercise("a-plank", "Plank", "Plank", 3, "30 sec", 45, "Core", "Keep your body in a straight line. Stop if your lower back hurts.", R.drawable.a_plank, exerciseTimerSeconds = 30)
     )
 )
 
@@ -86,344 +120,515 @@ private val workoutB = Workout(
     id = "B",
     title = "Workout B",
     exercises = listOf(
-        Exercise("Machine Leg Extension", 3, "10–12 reps", 90),
-        Exercise("Seated Cable Row", 3, "10–12 reps", 120),
-        Exercise("Leg Press or Hack Squat Machine", 3, "8–12 reps", 120),
-        Exercise("Pec Deck Chest Fly", 3, "12 reps", 90),
-        Exercise("Reverse Pec Deck Rear Delt Fly", 2, "12–15 reps", 60),
-        Exercise("Machine or Cable Biceps Curl", 2, "12–15 reps", 60),
-        Exercise("Machine Crunch or Mat Crunch", 3, "12–15 reps", 60, "Keep the movement controlled. Do not pull your neck.")
+        Exercise("b-leg-extension", "Leg Extension Machine", "Leg Extension", 3, "10–12 reps", 75, "Quads", "Move smoothly and avoid kicking the weight up.", R.drawable.b_leg_extension),
+        Exercise("b-seated-row", "Seated Cable Row", "Seated Row", 3, "10–12 reps", 90, "Back and biceps", "Pull the handle to your lower ribs and squeeze shoulder blades gently.", R.drawable.b_seated_row),
+        Exercise("b-hack-squat", "Leg Press or Hack Squat Machine", "Hack Squat", 3, "8–12 reps", 90, "Legs and glutes", "Use a range of motion you can control without pain.", R.drawable.b_hack_squat),
+        Exercise("b-pec-deck", "Pec Deck Machine", "Pec Deck", 3, "12 reps", 75, "Chest", "Keep shoulders relaxed and avoid bouncing at the end range.", R.drawable.b_pec_deck),
+        Exercise("b-rear-delt", "Reverse Pec Deck / Rear Delt Fly", "Rear Delt Fly", 2, "12–15 reps", 60, "Rear shoulders and upper back", "Lead with elbows and use light weight.", R.drawable.b_rear_delt),
+        Exercise("b-biceps", "Machine or Cable Biceps Curl", "Biceps Curl", 2, "12–15 reps", 60, "Biceps", "Keep elbows still and lower the weight slowly.", R.drawable.b_biceps),
+        Exercise("b-crunch", "Machine Crunch or Mat Crunch", "Crunch", 3, "12–15 reps", 60, "Core", "Move with control and avoid pulling on your neck.", R.drawable.b_crunch)
     )
 )
 
+private val allWorkouts = listOf(workoutA, workoutB)
+
 @Composable
-fun StrengthMachinesApp() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember { context.getSharedPreferences("training_progress", Context.MODE_PRIVATE) }
-    val workouts = remember { listOf(workoutA, workoutB) }
+fun StrengthMachinesDashboard() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("strength_dashboard_progress", Context.MODE_PRIVATE) }
     val completed = remember { mutableStateMapOf<String, Boolean>() }
-    var selectedTab by rememberSaveable { mutableStateOf(0) }
+    val setsDone = remember { mutableStateMapOf<String, Int>() }
+    var warmupDone by rememberSaveable { mutableStateOf(prefs.getBoolean("warmup_done", false)) }
+    var selectedWorkoutId by rememberSaveable { mutableStateOf("A") }
+    var selectedView by rememberSaveable { mutableStateOf("workouts") }
+    var activeTimer by remember { mutableStateOf<ActiveTimer?>(null) }
 
     LaunchedEffect(Unit) {
-        workouts.forEach { workout ->
-            workout.exercises.forEachIndexed { index, _ ->
-                val key = progressKey(workout.id, index)
-                completed[key] = prefs.getBoolean(key, false)
-            }
+        allWorkouts.flatMap { it.exercises }.forEach { exercise ->
+            completed[exercise.id] = prefs.getBoolean("completed_${exercise.id}", false)
+            setsDone[exercise.id] = prefs.getInt("sets_${exercise.id}", 0)
         }
     }
+
+    LaunchedEffect(activeTimer) {
+        val timer = activeTimer ?: return@LaunchedEffect
+        if (timer.remaining <= 0) return@LaunchedEffect
+        delay(1000)
+        activeTimer = timer.copy(remaining = timer.remaining - 1)
+    }
+
+    LaunchedEffect(activeTimer?.remaining) {
+        val timer = activeTimer ?: return@LaunchedEffect
+        if (timer.remaining != 0) return@LaunchedEffect
+
+        when (val action = timer.action) {
+            TimerAction.WarmupComplete -> {
+                warmupDone = true
+                prefs.edit().putBoolean("warmup_done", true).apply()
+                activeTimer = null
+            }
+            is TimerAction.RepSetComplete -> {
+                updateExerciseProgress(prefs, action.exerciseId, action.setsDone, action.setsDone >= action.totalSets, setsDone, completed)
+                activeTimer = null
+            }
+            is TimerAction.TimedSetComplete -> {
+                val isComplete = action.setsDone >= action.totalSets
+                updateExerciseProgress(prefs, action.exerciseId, action.setsDone, isComplete, setsDone, completed)
+                activeTimer = if (isComplete) null else ActiveTimer(action.exerciseId, "Rest before next timed set", action.restSeconds, action.restSeconds, TimerAction.RestOnly)
+            }
+            TimerAction.RestOnly -> activeTimer = null
+        }
+    }
+
+    val selectedWorkout = allWorkouts.first { it.id == selectedWorkoutId }
+    val completedCount = allWorkouts.flatMap { it.exercises }.count { completed[it.id] == true }
+    val totalExercises = allWorkouts.sumOf { it.exercises.size }
+    val overallPercent = if (totalExercises == 0) 0 else ((completedCount.toFloat() / totalExercises) * 100).toInt()
+    val completedWorkouts = allWorkouts.count { workout -> workout.exercises.all { completed[it.id] == true } }
 
     MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Header()
-                TabRow(selectedTabIndex = selectedTab) {
-                    workouts.forEachIndexed { index, workout ->
-                        Tab(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            text = { Text(workout.title) }
+        Surface(color = pageBg, modifier = Modifier.fillMaxSize()) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val wide = maxWidth >= 900.dp
+                if (wide) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        DashboardSidebar(selectedView, { selectedView = it }, overallPercent, completedWorkouts) {
+                            resetAll(prefs, completed, setsDone) { warmupDone = false }
+                            activeTimer = null
+                        }
+                        DashboardContent(
+                            selectedView = selectedView,
+                            selectedWorkout = selectedWorkout,
+                            selectedWorkoutId = selectedWorkoutId,
+                            onWorkoutSelect = { selectedWorkoutId = it },
+                            warmupDone = warmupDone,
+                            activeTimer = activeTimer,
+                            onStartWarmup = {
+                                warmupDone = false
+                                prefs.edit().putBoolean("warmup_done", false).apply()
+                                activeTimer = ActiveTimer("warmup", "Time remaining", 7 * 60, 7 * 60, TimerAction.WarmupComplete)
+                            },
+                            completed = completed,
+                            setsDone = setsDone,
+                            onStartRest = { exercise ->
+                                val nextSets = ((setsDone[exercise.id] ?: 0) + 1).coerceAtMost(exercise.targetSets)
+                                activeTimer = ActiveTimer(exercise.id, if (nextSets >= exercise.targetSets) "Final rest timer" else "Rest timer", exercise.restSeconds, exercise.restSeconds, TimerAction.RepSetComplete(exercise.id, nextSets, exercise.targetSets))
+                            },
+                            onStartTimedSet = { exercise ->
+                                val nextSets = ((setsDone[exercise.id] ?: 0) + 1).coerceAtMost(exercise.targetSets)
+                                val seconds = exercise.exerciseTimerSeconds ?: 30
+                                activeTimer = ActiveTimer(exercise.id, "${exercise.shortName} timer", seconds, seconds, TimerAction.TimedSetComplete(exercise.id, nextSets, exercise.targetSets, exercise.restSeconds))
+                            },
+                            onToggleComplete = { exercise, isChecked ->
+                                if (activeTimer?.exerciseId == exercise.id) activeTimer = null
+                                updateExerciseProgress(prefs, exercise.id, if (isChecked) exercise.targetSets else 0, isChecked, setsDone, completed)
+                            },
+                            onResetWorkout = {
+                                activeTimer = null
+                                resetWorkout(prefs, selectedWorkout, completed, setsDone)
+                            }
+                        )
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        MobileHeader(
+                            selectedWorkoutId = selectedWorkoutId,
+                            onWorkoutSelect = { selectedWorkoutId = it },
+                            selectedView = selectedView,
+                            onViewSelect = { selectedView = it }
+                        )
+                        DashboardContent(
+                            selectedView = selectedView,
+                            selectedWorkout = selectedWorkout,
+                            selectedWorkoutId = selectedWorkoutId,
+                            onWorkoutSelect = { selectedWorkoutId = it },
+                            warmupDone = warmupDone,
+                            activeTimer = activeTimer,
+                            onStartWarmup = {
+                                warmupDone = false
+                                prefs.edit().putBoolean("warmup_done", false).apply()
+                                activeTimer = ActiveTimer("warmup", "Time remaining", 7 * 60, 7 * 60, TimerAction.WarmupComplete)
+                            },
+                            completed = completed,
+                            setsDone = setsDone,
+                            onStartRest = { exercise ->
+                                val nextSets = ((setsDone[exercise.id] ?: 0) + 1).coerceAtMost(exercise.targetSets)
+                                activeTimer = ActiveTimer(exercise.id, if (nextSets >= exercise.targetSets) "Final rest timer" else "Rest timer", exercise.restSeconds, exercise.restSeconds, TimerAction.RepSetComplete(exercise.id, nextSets, exercise.targetSets))
+                            },
+                            onStartTimedSet = { exercise ->
+                                val nextSets = ((setsDone[exercise.id] ?: 0) + 1).coerceAtMost(exercise.targetSets)
+                                val seconds = exercise.exerciseTimerSeconds ?: 30
+                                activeTimer = ActiveTimer(exercise.id, "${exercise.shortName} timer", seconds, seconds, TimerAction.TimedSetComplete(exercise.id, nextSets, exercise.targetSets, exercise.restSeconds))
+                            },
+                            onToggleComplete = { exercise, isChecked ->
+                                if (activeTimer?.exerciseId == exercise.id) activeTimer = null
+                                updateExerciseProgress(prefs, exercise.id, if (isChecked) exercise.targetSets else 0, isChecked, setsDone, completed)
+                            },
+                            onResetWorkout = {
+                                activeTimer = null
+                                resetWorkout(prefs, selectedWorkout, completed, setsDone)
+                            }
                         )
                     }
                 }
+            }
+        }
+    }
+}
 
-                val workout = workouts[selectedTab]
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    item { WeeklyScheduleCard() }
-                    item { WarmUpTimerCard() }
-                    item { SafetyCard() }
-                    item {
-                        Text(
-                            text = workout.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+private fun updateExerciseProgress(
+    prefs: android.content.SharedPreferences,
+    exerciseId: String,
+    newSetsDone: Int,
+    isCompleted: Boolean,
+    setsDone: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Int>,
+    completed: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Boolean>
+) {
+    setsDone[exerciseId] = newSetsDone
+    completed[exerciseId] = isCompleted
+    prefs.edit()
+        .putInt("sets_$exerciseId", newSetsDone)
+        .putBoolean("completed_$exerciseId", isCompleted)
+        .apply()
+}
+
+private fun resetWorkout(
+    prefs: android.content.SharedPreferences,
+    workout: Workout,
+    completed: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Boolean>,
+    setsDone: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Int>
+) {
+    val editor = prefs.edit()
+    workout.exercises.forEach { exercise ->
+        completed[exercise.id] = false
+        setsDone[exercise.id] = 0
+        editor.putBoolean("completed_${exercise.id}", false)
+        editor.putInt("sets_${exercise.id}", 0)
+    }
+    editor.apply()
+}
+
+private fun resetAll(
+    prefs: android.content.SharedPreferences,
+    completed: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Boolean>,
+    setsDone: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Int>,
+    onWarmupReset: () -> Unit
+) {
+    val editor = prefs.edit().putBoolean("warmup_done", false)
+    allWorkouts.flatMap { it.exercises }.forEach { exercise ->
+        completed[exercise.id] = false
+        setsDone[exercise.id] = 0
+        editor.putBoolean("completed_${exercise.id}", false)
+        editor.putInt("sets_${exercise.id}", 0)
+    }
+    editor.apply()
+    onWarmupReset()
+}
+
+@Composable
+private fun DashboardSidebar(
+    selectedView: String,
+    onViewSelect: (String) -> Unit,
+    overallPercent: Int,
+    completedWorkouts: Int,
+    onResetAll: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .width(255.dp)
+            .fillMaxHeight()
+            .background(Brush.verticalGradient(listOf(navy, Color(0xFF020617))))
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0x2934D399)),
+                contentAlignment = Alignment.Center
+            ) { Text("▮▮", color = Color(0xFFBBF7D0), fontWeight = FontWeight.Black) }
+            Text("Strength\nMachines", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+        }
+
+        NavButton("🏋️ Workouts", selectedView == "workouts") { onViewSelect("workouts") }
+        NavButton("📈 Progress", selectedView == "progress") { onViewSelect("progress") }
+        NavButton("ⓘ About", selectedView == "about") { onViewSelect("about") }
+
+        Spacer(modifier = Modifier.weight(1f))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.08f)), shape = RoundedCornerShape(18.dp)) {
+            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Overall Progress", color = Color.White, fontWeight = FontWeight.Bold)
+                ProgressCircle(overallPercent)
+                Text("$completedWorkouts of 2 workouts completed", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = onResetAll, modifier = Modifier.fillMaxWidth()) { Text("Reset progress", color = Color.White) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) green else Color.Transparent, contentColor = Color.White),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) { Text(label, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun MobileHeader(selectedWorkoutId: String, onWorkoutSelect: (String) -> Unit, selectedView: String, onViewSelect: (String) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().background(navy).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Strength Machines", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("workouts" to "Workouts", "progress" to "Progress", "about" to "About").forEach { (id, label) ->
+                Button(
+                    onClick = { onViewSelect(id) },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (selectedView == id) green else navySoft),
+                    modifier = Modifier.weight(1f)
+                ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WorkoutTab("A", selectedWorkoutId == "A", Modifier.weight(1f)) { onWorkoutSelect("A") }
+            WorkoutTab("B", selectedWorkoutId == "B", Modifier.weight(1f)) { onWorkoutSelect("B") }
+        }
+    }
+}
+
+@Composable
+private fun DashboardContent(
+    selectedView: String,
+    selectedWorkout: Workout,
+    selectedWorkoutId: String,
+    onWorkoutSelect: (String) -> Unit,
+    warmupDone: Boolean,
+    activeTimer: ActiveTimer?,
+    onStartWarmup: () -> Unit,
+    completed: Map<String, Boolean>,
+    setsDone: Map<String, Int>,
+    onStartRest: (Exercise) -> Unit,
+    onStartTimedSet: (Exercise) -> Unit,
+    onToggleComplete: (Exercise, Boolean) -> Unit,
+    onResetWorkout: () -> Unit
+) {
+    val completedThisWorkout = selectedWorkout.exercises.count { completed[it.id] == true }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 260.dp),
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("Today", color = green, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        if (selectedView == "workouts") selectedWorkout.title else selectedView.replaceFirstChar { it.uppercase() },
+                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.displaySmall
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WorkoutTab("A", selectedWorkoutId == "A") { onWorkoutSelect("A") }
+                    WorkoutTab("B", selectedWorkoutId == "B") { onWorkoutSelect("B") }
+                }
+            }
+        }
+
+        if (selectedView == "workouts") {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                WarmupHero(selectedWorkout, warmupDone, activeTimer, onStartWarmup)
+            }
+            item { MiniStat("Schedule", "Mon / Wed / Fri", "Alternate A/B each session") }
+            item { MiniStat("Intensity", "2–3 reps in reserve", "Controlled weight, clean form") }
+            item { MiniStat("Workout progress", "$completedThisWorkout/${selectedWorkout.exercises.size}", "Exercises completed") }
+
+            itemsIndexed(selectedWorkout.exercises) { index, exercise ->
+                ExerciseDashboardCard(
+                    index = index,
+                    exercise = exercise,
+                    completed = completed[exercise.id] == true,
+                    setsDone = setsDone[exercise.id] ?: 0,
+                    activeTimer = if (activeTimer?.exerciseId == exercise.id) activeTimer else null,
+                    anotherTimerRunning = activeTimer != null && activeTimer.exerciseId != exercise.id,
+                    onStartRest = { onStartRest(exercise) },
+                    onStartTimed = { onStartTimedSet(exercise) },
+                    onToggleComplete = { onToggleComplete(exercise, it) }
+                )
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                FooterCard(onResetWorkout)
+            }
+        } else if (selectedView == "progress") {
+            item(span = { GridItemSpan(maxLineSpan) }) { ProgressScreen(completed) }
+        } else {
+            item(span = { GridItemSpan(maxLineSpan) }) { AboutScreen() }
+        }
+    }
+}
+
+@Composable
+private fun WorkoutTab(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) green else Color.White, contentColor = if (selected) Color.White else Color(0xFF334155)),
+        shape = RoundedCornerShape(10.dp)
+    ) { Text("Workout $label", fontWeight = FontWeight.Black) }
+}
+
+@Composable
+private fun WarmupHero(workout: Workout, warmupDone: Boolean, activeTimer: ActiveTimer?, onStartWarmup: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(id = if (workout.id == "A") R.drawable.a_leg_press else R.drawable.b_seated_row),
+                contentDescription = "Workout illustration",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.weight(0.42f).height(230.dp)
+            )
+            Column(modifier = Modifier.weight(0.58f).padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        Text("BEFORE TRAINING", color = green, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
+                        Text("Warm-up", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
                     }
-                    itemsIndexed(workout.exercises) { index, exercise ->
-                        val key = progressKey(workout.id, index)
-                        ExerciseCard(
-                            workoutId = workout.id,
-                            exerciseIndex = index,
-                            exercise = exercise,
-                            checked = completed[key] == true,
-                            onCheckedChange = { isChecked ->
-                                completed[key] = isChecked
-                                prefs.edit().putBoolean(key, isChecked).apply()
-                            }
-                        )
-                    }
-                    item { ProgressionCard() }
-                    item {
-                        Button(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = {
-                                workout.exercises.forEachIndexed { index, _ ->
-                                    val key = progressKey(workout.id, index)
-                                    completed[key] = false
-                                    prefs.edit().putBoolean(key, false).apply()
-                                }
-                            }
-                        ) {
-                            Text("Reset this workout")
+                    Text(if (warmupDone) "✓ Completed" else "Not done", color = if (warmupDone) green else Color(0xFF92400E), fontWeight = FontWeight.Bold)
+                }
+                Text("Bike, treadmill, or elliptical — 7 minutes. Then do 1–2 light practice sets.", color = muted)
+                if (activeTimer?.exerciseId == "warmup") TimerBox(activeTimer) else Button(onClick = onStartWarmup, enabled = activeTimer == null, colors = ButtonDefaults.buttonColors(containerColor = green)) { Text("Start 7-min warm-up") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniStat(title: String, value: String, subtitle: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(1.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title.uppercase(), color = muted, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelSmall)
+            Text(value, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, color = muted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun ExerciseDashboardCard(
+    index: Int,
+    exercise: Exercise,
+    completed: Boolean,
+    setsDone: Int,
+    activeTimer: ActiveTimer?,
+    anotherTimerRunning: Boolean,
+    onStartRest: () -> Unit,
+    onStartTimed: () -> Unit,
+    onToggleComplete: (Boolean) -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(34.dp).clip(CircleShape).background(green), contentAlignment = Alignment.Center) {
+                    Text("${index + 1}", color = Color.White, fontWeight = FontWeight.Black)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = completed, onCheckedChange = onToggleComplete, colors = CheckboxDefaults.colors(checkedColor = green))
+                    Text(if (completed) "Done" else "Mark", color = green, fontWeight = FontWeight.Bold)
+                }
+            }
+            Image(painter = painterResource(exercise.imageRes), contentDescription = exercise.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF8FAFC)))
+            Text(exercise.shortName, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+            Text(exercise.name, color = muted, style = MaterialTheme.typography.bodySmall)
+            Text("${exercise.targetSets} sets × ${exercise.reps}", fontWeight = FontWeight.Black)
+            Text(exercise.note, color = muted, style = MaterialTheme.typography.bodySmall)
+            Text("Sets done: $setsDone/${exercise.targetSets}", color = muted, fontWeight = FontWeight.Bold)
+            if (activeTimer != null) TimerBox(activeTimer)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = if (exercise.exerciseTimerSeconds == null) onStartRest else onStartTimed,
+                    enabled = !completed && activeTimer == null && !anotherTimerRunning,
+                    colors = ButtonDefaults.buttonColors(containerColor = green),
+                    modifier = Modifier.weight(1f)
+                ) { Text(if (exercise.exerciseTimerSeconds == null) "Finish set + rest" else "Start timer", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                OutlinedButton(onClick = { onToggleComplete(false) }, enabled = setsDone > 0 || completed) { Text("Clear") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimerBox(timer: ActiveTimer) {
+    val progress = if (timer.totalSeconds == 0) 0f else timer.remaining.toFloat() / timer.totalSeconds.toFloat()
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFBFDFF)), shape = RoundedCornerShape(14.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(modifier = Modifier.size(42.dp).clip(CircleShape).background(green), contentAlignment = Alignment.Center) { Text("⏱", color = Color.White) }
+                Column {
+                    Text(formatTime(timer.remaining), color = green, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
+                    Text(timer.label, color = muted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            LinearProgressIndicator(progress = { progress }, color = green, trackColor = Color(0xFFE2E8F0), modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun FooterCard(onResetWorkout: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(1.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Safety note", fontWeight = FontWeight.Black)
+                Text("Stop if you feel sharp pain. First weeks should be light and focused on technique.", color = muted)
+            }
+            OutlinedButton(onClick = onResetWorkout) { Text("Reset workout") }
+        }
+    }
+}
+
+@Composable
+private fun ProgressScreen(completed: Map<String, Boolean>) {
+    val stats = allWorkouts.map { workout ->
+        val done = workout.exercises.count { completed[it.id] == true }
+        val percent = if (workout.exercises.isEmpty()) 0 else ((done.toFloat() / workout.exercises.size) * 100).toInt()
+        Triple(workout.title, done, percent)
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Your progress", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                stats.forEach { (title, done, percent) ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)), modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            ProgressCircle(percent)
+                            Text(title, fontWeight = FontWeight.Black)
+                            Text("$done exercises complete", color = muted)
                         }
                     }
-                    item { Spacer(modifier = Modifier.height(12.dp)) }
                 }
             }
         }
     }
 }
 
-private fun progressKey(workoutId: String, index: Int): String = "${workoutId}_exercise_$index"
-
 @Composable
-private fun Header() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.workout_hero),
-                contentDescription = "Workout illustration",
-                modifier = Modifier.size(width = 120.dp, height = 80.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Strength Machines",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Beginner machine-based A/B plan, 3 days per week",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+private fun AboutScreen() {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("About this program", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
+            Text("This Android version uses Jetpack Compose: responsive grid cards, local images, timers, saved progress, and automatic completion after the final timer.", color = muted)
+            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard.", color = muted)
         }
     }
 }
 
 @Composable
-private fun WeeklyScheduleCard() {
-    InfoCard(title = "Weekly schedule") {
-        Text("Week 1: Monday — A, Wednesday — B, Friday — A")
-        Text("Week 2: Monday — B, Wednesday — A, Friday — B")
-        Text("Try to keep at least 1 rest day between workouts.")
-    }
-}
-
-@Composable
-private fun WarmUpTimerCard() {
-    var warmUpCompleted by rememberSaveable { mutableStateOf(false) }
-
-    InfoCard(title = "Warm-up timer") {
-        Text("Do 7 minutes of light cardio, then 1–2 easy sets of your first exercise.")
-        CountdownTimer(
-            timerId = "warm_up_timer",
-            initialSeconds = 7 * 60,
-            startLabel = "Start 7-minute warm-up",
-            onFinished = { warmUpCompleted = true }
-        )
-        Text(
-            text = if (warmUpCompleted) "Warm-up completed automatically." else "The card will mark complete when the timer finishes.",
-            style = MaterialTheme.typography.bodySmall
-        )
-    }
-}
-
-@Composable
-private fun SafetyCard() {
-    InfoCard(title = "Before you start") {
-        Text("Choose a weight that leaves about 2–3 reps in reserve.")
-        Text("Do not train through sharp pain. Move slowly and keep control of the weight.")
-    }
-}
-
-@Composable
-private fun ProgressionCard() {
-    InfoCard(title = "Progression") {
-        Text("When you can hit the top of the rep range on every set with good form, add a small amount of weight next time.")
-        Text("Guide: +2.5–5 kg on big machine lifts, or +1–2.5 kg on smaller movements.")
-    }
-}
-
-@Composable
-private fun InfoCard(title: String, content: @Composable Column.() -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(text = title, fontWeight = FontWeight.Bold)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ExerciseCard(
-    workoutId: String,
-    exerciseIndex: Int,
-    exercise: Exercise,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val cardKey = "${workoutId}_$exerciseIndex"
-    var setsDone by rememberSaveable(cardKey) { mutableStateOf(if (checked) exercise.targetSets else 0) }
-
-    LaunchedEffect(checked) {
-        if (!checked) setsDone = 0
-        if (checked && setsDone < exercise.targetSets) setsDone = exercise.targetSets
-    }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = { isChecked ->
-                        setsDone = if (isChecked) exercise.targetSets else 0
-                        onCheckedChange(isChecked)
-                    }
-                )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(text = exercise.name, fontWeight = FontWeight.SemiBold)
-                    Text(text = "Target: ${exercise.targetSets} sets × ${exercise.reps}")
-                    Text(text = "Sets done: $setsDone / ${exercise.targetSets}")
-                    if (exercise.note.isNotBlank()) {
-                        Text(text = exercise.note, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-
-            val isTimedExercise = exercise.exerciseTimerSeconds != null
-            if (isTimedExercise) {
-                CountdownTimer(
-                    timerId = "exercise_timer_$cardKey",
-                    initialSeconds = exercise.exerciseTimerSeconds ?: 40,
-                    startLabel = "Start exercise timer",
-                    onFinished = {
-                        val next = (setsDone + 1).coerceAtMost(exercise.targetSets)
-                        setsDone = next
-                        if (next >= exercise.targetSets) onCheckedChange(true)
-                    }
-                )
-            } else {
-                Text(
-                    text = "After each set, start the rest timer. When the final rest timer finishes, the exercise is marked complete.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                CountdownTimer(
-                    timerId = "rest_timer_$cardKey",
-                    initialSeconds = exercise.restSeconds,
-                    startLabel = "Finish set + start rest timer",
-                    onFinished = {
-                        val next = (setsDone + 1).coerceAtMost(exercise.targetSets)
-                        setsDone = next
-                        if (next >= exercise.targetSets) onCheckedChange(true)
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CountdownTimer(
-    timerId: String,
-    initialSeconds: Int,
-    startLabel: String,
-    onFinished: () -> Unit
-) {
-    var secondsLeft by rememberSaveable(timerId) { mutableStateOf(initialSeconds) }
-    var isRunning by rememberSaveable("running_$timerId") { mutableStateOf(false) }
-
-    LaunchedEffect(isRunning, secondsLeft) {
-        if (isRunning && secondsLeft > 0) {
-            delay(1000)
-            val next = secondsLeft - 1
-            secondsLeft = next
-            if (next == 0) {
-                isRunning = false
-                onFinished()
-            }
-        }
-    }
-
-    val progress = if (initialSeconds == 0) 0f else secondsLeft.toFloat() / initialSeconds.toFloat()
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = formatTime(secondsLeft),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            Button(
-                onClick = {
-                    if (secondsLeft == 0) secondsLeft = initialSeconds
-                    isRunning = !isRunning
-                }
-            ) {
-                Text(
-                    when {
-                        isRunning -> "Pause"
-                        secondsLeft == 0 -> "Restart"
-                        else -> startLabel
-                    }
-                )
-            }
-            OutlinedButton(
-                onClick = {
-                    isRunning = false
-                    secondsLeft = initialSeconds
-                }
-            ) {
-                Text("Reset")
-            }
-        }
-        LinearProgressIndicator(
-            progress = { 1f - progress },
-            modifier = Modifier.fillMaxWidth()
-        )
+private fun ProgressCircle(percent: Int) {
+    Box(modifier = Modifier.size(108.dp).clip(CircleShape).background(navySoft), contentAlignment = Alignment.Center) {
+        Text("$percent%", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
@@ -433,8 +638,8 @@ private fun formatTime(totalSeconds: Int): String {
     return "%d:%02d".format(minutes, seconds)
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 1100, heightDp = 800)
 @Composable
-fun StrengthMachinesPreview() {
-    StrengthMachinesApp()
+fun StrengthMachinesDashboardPreview() {
+    StrengthMachinesDashboard()
 }

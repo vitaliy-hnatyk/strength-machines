@@ -1,42 +1,33 @@
-# Strength Machines — Android app
+# Strength Machines Android Dashboard
 
-A simple native Android app built with Kotlin and Jetpack Compose.
+Native Android version of the Strength Machines program built with Kotlin and Jetpack Compose.
 
-## What's included
+## What is included
 
-- English UI.
-- Workout A and Workout B tabs.
-- A beginner machine-based strength plan for 3 days per week.
-- A hero workout illustration on the main screen.
-- Exercise cards with target sets, reps, set progress, and completion status.
-- Countdown timers:
-  - 7-minute warm-up timer.
-  - Rest timers for machine exercises.
-  - Exercise timer for the plank.
-- Automatic completion:
-  - For regular exercises, tap **Finish set + start rest timer** after each set. When the final rest timer finishes, the exercise is marked complete automatically.
-  - For plank, start the exercise timer for each set. When the final plank timer finishes, the exercise is marked complete automatically.
-- Manual checkbox completion is still available.
-- Progress is saved with SharedPreferences.
-- Reset button for the current workout.
+- Workout A / Workout B switcher
+- Dashboard-style responsive layout
+- Sidebar on wide screens / compact header on phones
+- Exercise cards with local workout images
+- Warm-up timer
+- Rest timers and plank timer
+- Automatic set updates and exercise completion
+- Manual complete / clear controls
+- Saved progress with SharedPreferences
 
-## How to run
+## Build without Android Studio
 
-1. Unzip the project.
-2. Open the `StrengthMachines` folder in Android Studio.
-3. Let Android Studio run Gradle Sync.
-4. Press Run ▶ and launch it on an Android phone or emulator.
+Install JDK 17+, Android SDK command line tools, and Gradle. Then from this folder run:
 
-## Versions
+```bash
+gradle :app:assembleDebug
+```
 
-- Kotlin: 2.3.21
-- Android Gradle Plugin: 9.2.1
-- Compose BOM: 2026.05.00
-- compileSdk / targetSdk: 36
-- minSdk: 23
+The debug APK will be created at:
 
-If Android Studio asks to install Android SDK Platform 36 or Gradle, accept the installation.
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
 
-## Safety note
+## Notes
 
-This is a beginner training tracker, not medical advice. Use comfortable weights, keep good form, and stop if you feel sharp pain. If you have injuries or medical restrictions, ask a qualified professional before training hard.
+This project uses Jetpack Compose. The dashboard look from the web app is possible on Android with Compose cards, lazy grids, local drawable images, timers, and adaptive layouts.
