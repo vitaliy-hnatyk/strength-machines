@@ -130,7 +130,26 @@ private val workoutB = Workout(
     )
 )
 
-private val allWorkouts = listOf(workoutA, workoutB)
+
+
+private val workoutC = Workout(
+    id = "C",
+    title = "Workout C",
+    exercises = listOf(
+        Exercise("c-chest-fly", "Outdoor Chest Fly Machine", "Chest Fly", 3, "10–12 reps", 75, "Chest and front shoulders", "Keep a small bend in your elbows and bring the arms together under control.", R.drawable.c_chest_fly),
+        Exercise("c-rear-delt", "Outdoor Reverse Fly / Rear Delt Machine", "Reverse Fly", 2, "12–15 reps", 60, "Rear delts and upper back", "Open the arms wide and lead with the elbows instead of the wrists.", R.drawable.c_rear_delt),
+        Exercise("c-low-row", "Outdoor Low Row Machine", "Low Row", 3, "10–12 reps", 75, "Mid-back and biceps", "Pull toward your waist and keep your chest lifted.", R.drawable.c_low_row),
+        Exercise("c-supported-row", "Chest-Supported Row Machine", "Supported Row", 3, "10–12 reps", 75, "Upper back and lats", "Keep your torso pressed into the pad and squeeze at the end of each rep.", R.drawable.c_chest_supported_row),
+        Exercise("c-leg-extension", "Outdoor Leg Extension Machine", "Leg Extension", 3, "12 reps", 60, "Quadriceps", "Lift smoothly, pause briefly at the top, and lower with control.", R.drawable.c_leg_extension),
+        Exercise("c-dip-station", "Dip Station / Parallel Bars", "Dips", 3, "8–12 reps", 75, "Chest, shoulders, triceps", "Keep shoulders down and only go as low as you can without pain.", R.drawable.c_dip_station),
+        Exercise("c-chest-press", "Outdoor Chest Press Machine", "Chest Press", 3, "10–12 reps", 75, "Chest, shoulders, triceps", "Push forward in a straight path and avoid shrugging the shoulders.", R.drawable.c_chest_press),
+        Exercise("c-ab-bench", "Outdoor Ab Bench Crunch", "Ab Crunch", 3, "12–15 reps", 45, "Abs and core", "Exhale as you crunch and keep the movement slow and controlled.", R.drawable.c_ab_bench),
+        Exercise("c-preacher-curl", "Preacher Curl Machine", "Preacher Curl", 2, "10–12 reps", 60, "Biceps", "Keep your upper arms planted on the pad and do not swing the weight.", R.drawable.c_preacher_curl),
+        Exercise("c-shoulder-press", "Outdoor Shoulder Press Machine", "Shoulder Press", 2, "10–12 reps", 75, "Shoulders and triceps", "Press overhead with a steady tempo and stop before your lower back arches.", R.drawable.c_shoulder_press)
+    )
+)
+
+private val allWorkouts = listOf(workoutA, workoutB, workoutC)
 
 @Composable
 fun StrengthMachinesDashboard() {
@@ -361,7 +380,7 @@ private fun DashboardSidebar(
             Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Overall Progress", color = Color.White, fontWeight = FontWeight.Bold)
                 ProgressCircle(overallPercent)
-                Text("$completedWorkouts of 2 workouts completed", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                Text("$completedWorkouts of ${allWorkouts.size} workouts completed", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = onResetAll, modifier = Modifier.fillMaxWidth()) { Text("Reset progress", color = Color.White) }
             }
         }
@@ -392,8 +411,9 @@ private fun MobileHeader(selectedWorkoutId: String, onWorkoutSelect: (String) ->
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WorkoutTab("A", selectedWorkoutId == "A", Modifier.weight(1f)) { onWorkoutSelect("A") }
-            WorkoutTab("B", selectedWorkoutId == "B", Modifier.weight(1f)) { onWorkoutSelect("B") }
+            listOf("A", "B", "C").forEach { id ->
+                WorkoutTab(id, selectedWorkoutId == id, Modifier.weight(1f)) { onWorkoutSelect(id) }
+            }
         }
     }
 }
@@ -432,8 +452,9 @@ private fun DashboardContent(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WorkoutTab("A", selectedWorkoutId == "A") { onWorkoutSelect("A") }
-                    WorkoutTab("B", selectedWorkoutId == "B") { onWorkoutSelect("B") }
+                    listOf("A", "B", "C").forEach { id ->
+                        WorkoutTab(id, selectedWorkoutId == id) { onWorkoutSelect(id) }
+                    }
                 }
             }
         }
@@ -485,7 +506,7 @@ private fun WarmupHero(workout: Workout, warmupDone: Boolean, activeTimer: Activ
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(id = if (workout.id == "A") R.drawable.a_leg_press else R.drawable.b_seated_row),
+                painter = painterResource(id = when (workout.id) { "A" -> R.drawable.a_leg_press; "B" -> R.drawable.b_seated_row; else -> R.drawable.c_chest_fly }),
                 contentDescription = "Workout illustration",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(0.42f).height(230.dp)
@@ -620,7 +641,7 @@ private fun AboutScreen() {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("About this program", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
             Text("This Android version uses Jetpack Compose: responsive grid cards, local images, timers, saved progress, and automatic completion after the final timer.", color = muted)
-            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard.", color = muted)
+            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard. Workout C adds outdoor-machine exercises from your uploaded equipment photos.", color = muted)
         }
     }
 }

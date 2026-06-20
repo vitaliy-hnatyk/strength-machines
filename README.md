@@ -31,3 +31,6 @@ app/build/outputs/apk/debug/app-debug.apk
 ## Notes
 
 This project uses Jetpack Compose. The dashboard look from the web app is possible on Android with Compose cards, lazy grids, local drawable images, timers, and adaptive layouts.
+
+
+Update: Workout C was added with outdoor-machine exercises based on uploaded gym equipment photos.
