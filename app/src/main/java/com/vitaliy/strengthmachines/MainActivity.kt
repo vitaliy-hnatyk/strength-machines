@@ -75,7 +75,8 @@ data class Exercise(
     val focus: String,
     val note: String,
     val imageRes: Int,
-    val exerciseTimerSeconds: Int? = null
+    val exerciseTimerSeconds: Int? = null,
+    val howTo: List<String> = emptyList()
 )
 
 data class Workout(val id: String, val title: String, val exercises: List<Exercise>)
@@ -149,7 +150,42 @@ private val workoutC = Workout(
     )
 )
 
-private val allWorkouts = listOf(workoutA, workoutB, workoutC)
+
+
+private val workoutD = Workout(
+    id = "D",
+    title = "Workout D",
+    exercises = listOf(
+        Exercise("d-bodyweight-squat", "Bodyweight Squat", "Squat", 3, "12–15 reps", 60, "Quads, glutes, core", "Sit back like into a chair, keep heels down, and stand up with control.", R.drawable.d_bodyweight_squat, howTo = listOf("Stand with feet about shoulder-width apart.", "Push hips back and bend knees like sitting into a chair.", "Lower until comfortable, keeping chest up and heels down.", "Drive through your heels to stand back up.")),
+        Exercise("d-pushup", "Push-Up or Knee Push-Up", "Push-Up", 3, "8–15 reps", 75, "Chest, shoulders, triceps", "Use a knee or wall version if a floor push-up is too hard.", R.drawable.d_pushup, howTo = listOf("Place hands slightly wider than shoulders.", "Keep body straight from head to heels or knees.", "Lower chest toward the floor by bending elbows.", "Push back up without letting the hips sag.")),
+        Exercise("d-glute-bridge", "Glute Bridge", "Glute Bridge", 3, "12–15 reps", 60, "Glutes and hamstrings", "Press through your heels and squeeze your glutes at the top.", R.drawable.d_glute_bridge, howTo = listOf("Lie on your back with knees bent and feet flat.", "Brace your core and press through your heels.", "Lift hips until knees, hips, and shoulders form a line.", "Lower slowly and repeat.")),
+        Exercise("d-reverse-lunge", "Reverse Lunge", "Reverse Lunge", 3, "10 reps per leg", 60, "Legs, glutes, balance", "Step back softly and keep your front knee tracking over the middle of your foot.", R.drawable.d_reverse_lunge, howTo = listOf("Stand tall with feet hip-width apart.", "Step one leg back and lower both knees.", "Keep most of the weight on the front foot.", "Push through the front foot to return to standing, then switch sides.")),
+        Exercise("d-pike-pushup", "Pike Push-Up", "Pike Push-Up", 2, "8–12 reps", 75, "Shoulders and triceps", "Keep hips high and bend the elbows to lower the head toward the floor.", R.drawable.d_pike_pushup, howTo = listOf("Start in a high-hip position like an inverted V.", "Place hands shoulder-width apart.", "Bend elbows and lower head between the hands.", "Press back up while keeping hips high.")),
+        Exercise("d-standing-calf-raise", "Standing Calf Raise", "Calf Raise", 3, "15–20 reps", 45, "Calves and ankles", "Hold on to a wall for balance and move through a full range of motion.", R.drawable.d_standing_calf_raise, howTo = listOf("Stand tall holding a wall or chair lightly.", "Lift your heels as high as possible.", "Pause briefly at the top.", "Lower heels slowly back to the floor.")),
+        Exercise("d-superman", "Superman", "Superman", 2, "12–15 reps", 45, "Lower back and upper back", "Lift arms and legs gently off the floor and avoid overextending the neck.", R.drawable.d_superman, howTo = listOf("Lie face down with arms stretched forward.", "Lift chest, arms, and legs slightly off the floor.", "Keep neck neutral and squeeze the back gently.", "Lower with control and repeat.")),
+        Exercise("d-bird-dog", "Bird Dog", "Bird Dog", 2, "10 reps per side", 45, "Core, back, stability", "Reach opposite arm and leg long while keeping your torso steady.", R.drawable.d_bird_dog, howTo = listOf("Start on hands and knees.", "Brace your core and keep your spine neutral.", "Extend opposite arm and leg until straight.", "Return slowly and repeat on the other side.")),
+        Exercise("d-dead-bug", "Dead Bug", "Dead Bug", 2, "10 reps per side", 45, "Deep core and coordination", "Keep your lower back lightly pressed to the floor as opposite arm and leg move.", R.drawable.d_dead_bug, howTo = listOf("Lie on your back with arms up and knees bent at 90 degrees.", "Press your lower back gently into the floor.", "Lower opposite arm and leg slowly toward the floor.", "Return to start and alternate sides.")),
+        Exercise("d-side-plank", "Side Plank", "Side Plank", 2, "20 sec per side", 40, "Obliques, shoulders, core", "Keep your body in a straight line and drop to the knees if needed.", R.drawable.d_side_plank, exerciseTimerSeconds = 20, howTo = listOf("Support your body on one forearm with feet stacked or staggered.", "Lift hips so your body forms a straight line.", "Keep the shoulder directly over the elbow.", "Hold, breathe steadily, then switch sides."))
+    )
+)
+
+
+private val workoutE = Workout(
+    id = "E",
+    title = "Workout E",
+    exercises = listOf(
+        Exercise("e-prone-y-raise", "Prone Y Raise", "Prone Y Raise", 2, "12–15 reps", 45, "Upper back, lower traps, posture", "Use slow movement. Keep your neck relaxed and thumbs pointing up.", R.drawable.e_prone_y_raise, howTo = listOf("Lie face down with arms overhead in a Y shape.", "Brace your core lightly and keep your neck neutral.", "Lift your arms a little off the floor without shrugging.", "Lower slowly and repeat.")),
+        Exercise("e-prone-t-raise", "Prone T Raise", "Prone T Raise", 2, "12–15 reps", 45, "Rear shoulders and upper back", "Keep the movement small and controlled. Do not swing your arms.", R.drawable.e_prone_t_raise, howTo = listOf("Lie face down with arms out to the sides like a T.", "Point thumbs slightly upward.", "Squeeze shoulder blades gently and lift arms.", "Pause briefly, then lower slowly.")),
+        Exercise("e-reverse-snow-angel", "Reverse Snow Angels", "Snow Angels", 2, "8–12 reps", 45, "Upper back mobility and shoulder control", "Move slowly. Keep arms low enough that your shoulders feel comfortable.", R.drawable.e_reverse_snow_angel, howTo = listOf("Lie face down with arms by your sides.", "Lift your chest and hands slightly.", "Sweep arms outward and overhead like making a snow angel.", "Return to the start position with control.")),
+        Exercise("e-superman-pull", "Superman Pull", "Superman Pull", 2, "10–12 reps", 45, "Lower back, lats, upper back", "Lift gently. Stop if your lower back feels sharp pain.", R.drawable.e_superman_pull, howTo = listOf("Lie face down with arms straight in front.", "Lift chest and legs slightly from the floor.", "Pull elbows toward your ribs like a lat pulldown.", "Reach forward again and lower with control.")),
+        Exercise("e-bird-dog", "Bird Dog", "Bird Dog", 2, "10 reps per side", 45, "Back stability, core, balance", "Move slowly and keep your hips level.", R.drawable.e_bird_dog, howTo = listOf("Start on hands and knees.", "Brace your core and keep your spine neutral.", "Extend opposite arm and leg until straight.", "Return slowly and switch sides.")),
+        Exercise("e-scapular-pushup", "Scapular Push-Up", "Scapular Push-Up", 2, "10–15 reps", 45, "Shoulder blades, serratus, upper back", "Keep elbows straight. The movement comes from the shoulder blades.", R.drawable.e_scapular_pushup, howTo = listOf("Start in a high plank or knee plank.", "Keep elbows straight and body stable.", "Let shoulder blades come together slightly.", "Push the floor away to spread shoulder blades apart.")),
+        Exercise("e-prone-cobra", "Prone Cobra Hold", "Prone Cobra", 3, "20 sec", 40, "Posture, upper back, spinal control", "Keep the lift small. Think long spine, not high arch.", R.drawable.e_prone_cobra, exerciseTimerSeconds = 20, howTo = listOf("Lie face down with arms by your sides.", "Turn thumbs outward and gently squeeze shoulder blades.", "Lift chest slightly while keeping neck neutral.", "Hold and breathe steadily.")),
+        Exercise("e-wall-angels", "Wall Angels", "Wall Angels", 2, "10–12 reps", 45, "Posture, shoulders, upper back mobility", "Use a pain-free range. Keep ribs down and avoid forcing the shoulders.", R.drawable.e_wall_angels, howTo = listOf("Stand with your back near a wall and knees slightly bent.", "Bring arms to a goalpost shape if comfortable.", "Slide arms upward while keeping ribs down.", "Lower slowly and repeat."))
+    )
+)
+
+private val allWorkouts = listOf(workoutA, workoutB, workoutC, workoutD, workoutE)
 
 @Composable
 fun StrengthMachinesDashboard() {
@@ -411,7 +447,7 @@ private fun MobileHeader(selectedWorkoutId: String, onWorkoutSelect: (String) ->
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("A", "B", "C").forEach { id ->
+            listOf("A", "B", "C", "D", "E").forEach { id ->
                 WorkoutTab(id, selectedWorkoutId == id, Modifier.weight(1f)) { onWorkoutSelect(id) }
             }
         }
@@ -452,7 +488,7 @@ private fun DashboardContent(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("A", "B", "C").forEach { id ->
+                    listOf("A", "B", "C", "D", "E").forEach { id ->
                         WorkoutTab(id, selectedWorkoutId == id) { onWorkoutSelect(id) }
                     }
                 }
@@ -506,7 +542,7 @@ private fun WarmupHero(workout: Workout, warmupDone: Boolean, activeTimer: Activ
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(2.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(id = when (workout.id) { "A" -> R.drawable.a_leg_press; "B" -> R.drawable.b_seated_row; else -> R.drawable.c_chest_fly }),
+                painter = painterResource(id = when (workout.id) { "A" -> R.drawable.a_leg_press; "B" -> R.drawable.b_seated_row; "C" -> R.drawable.c_chest_fly; "D" -> R.drawable.a_plank; else -> R.drawable.e_prone_y_raise }),
                 contentDescription = "Workout illustration",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.weight(0.42f).height(230.dp)
@@ -565,6 +601,16 @@ private fun ExerciseDashboardCard(
             Text(exercise.name, color = muted, style = MaterialTheme.typography.bodySmall)
             Text("${exercise.targetSets} sets × ${exercise.reps}", fontWeight = FontWeight.Black)
             Text(exercise.note, color = muted, style = MaterialTheme.typography.bodySmall)
+            if (exercise.howTo.isNotEmpty()) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)), shape = RoundedCornerShape(12.dp)) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("How to do it", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        exercise.howTo.forEachIndexed { stepIndex, step ->
+                            Text("${stepIndex + 1}. $step", color = muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
             Text("Sets done: $setsDone/${exercise.targetSets}", color = muted, fontWeight = FontWeight.Bold)
             if (activeTimer != null) TimerBox(activeTimer)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -641,7 +687,7 @@ private fun AboutScreen() {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("About this program", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
             Text("This Android version uses Jetpack Compose: responsive grid cards, local images, timers, saved progress, and automatic completion after the final timer.", color = muted)
-            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard. Workout C adds outdoor-machine exercises from your uploaded equipment photos.", color = muted)
+            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard. Workout C adds outdoor-machine exercises from your uploaded equipment photos, and Workout D adds no-equipment home-friendly full-body exercises, and Workout E focuses on back/posture.", color = muted)
         }
     }
 }
