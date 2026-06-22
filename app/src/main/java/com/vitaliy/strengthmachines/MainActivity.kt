@@ -172,21 +172,90 @@ private val workoutD = Workout(
 
 private val workoutE = Workout(
     id = "E",
-    title = "Workout E",
+    title = "Workout E • Back Strength",
     exercises = listOf(
         Exercise("e-prone-y-raise", "Prone Y Raise", "Prone Y Raise", 2, "12–15 reps", 45, "Upper back, lower traps, posture", "Use slow movement. Keep your neck relaxed and thumbs pointing up.", R.drawable.e_prone_y_raise, howTo = listOf("Lie face down with arms overhead in a Y shape.", "Brace your core lightly and keep your neck neutral.", "Lift your arms a little off the floor without shrugging.", "Lower slowly and repeat.")),
         Exercise("e-prone-t-raise", "Prone T Raise", "Prone T Raise", 2, "12–15 reps", 45, "Rear shoulders and upper back", "Keep the movement small and controlled. Do not swing your arms.", R.drawable.e_prone_t_raise, howTo = listOf("Lie face down with arms out to the sides like a T.", "Point thumbs slightly upward.", "Squeeze shoulder blades gently and lift arms.", "Pause briefly, then lower slowly.")),
         Exercise("e-prone-w-raise", "Prone W Raise", "Prone W Raise", 2, "12–15 reps", 45, "Upper back, rear shoulders, rotator cuff", "Keep elbows bent in a W shape and squeeze the shoulder blades gently.", R.drawable.e_prone_w_raise, howTo = listOf("Lie face down on the mat with elbows bent about 90 degrees.", "Place upper arms out to the sides so your arms form a W shape.", "Lift the chest slightly and raise the elbows and hands off the floor.", "Squeeze the shoulder blades together, then lower slowly.")),
-        Exercise("e-reverse-snow-angel", "Reverse Snow Angels", "Snow Angels", 2, "8–12 reps", 45, "Upper back mobility and shoulder control", "Move slowly. Keep arms low enough that your shoulders feel comfortable.", R.drawable.e_reverse_snow_angel, howTo = listOf("Lie face down with arms by your sides.", "Lift your chest and hands slightly.", "Sweep arms outward and overhead like making a snow angel.", "Return to the start position with control.")),
+        Exercise("e-prone-i-raise", "Prone I Raise", "Prone I Raise", 2, "10–12 reps", 45, "Lower traps, upper back, posture", "Keep arms straight overhead and lift only a small distance with control.", R.drawable.e_prone_i_raise, howTo = listOf("Lie face down with arms straight overhead close to your ears.", "Keep your legs long and your neck neutral.", "Lift your arms and chest slightly off the floor without shrugging.", "Lower slowly and repeat.")),
         Exercise("e-superman-pull", "Superman Pull", "Superman Pull", 2, "10–12 reps", 45, "Lower back, lats, upper back", "Lift gently. Stop if your lower back feels sharp pain.", R.drawable.e_superman_pull, howTo = listOf("Lie face down with arms straight in front.", "Lift chest and legs slightly from the floor.", "Pull elbows toward your ribs like a lat pulldown.", "Reach forward again and lower with control.")),
         Exercise("e-bird-dog", "Bird Dog", "Bird Dog", 2, "10 reps per side", 45, "Back stability, core, balance", "Move slowly and keep your hips level.", R.drawable.e_bird_dog, howTo = listOf("Start on hands and knees.", "Brace your core and keep your spine neutral.", "Extend opposite arm and leg until straight.", "Return slowly and switch sides.")),
         Exercise("e-scapular-pushup", "Scapular Push-Up", "Scapular Push-Up", 2, "10–15 reps", 45, "Shoulder blades, serratus, upper back", "Keep elbows straight. The movement comes from the shoulder blades.", R.drawable.e_scapular_pushup, howTo = listOf("Start in a high plank or knee plank.", "Keep elbows straight and body stable.", "Let shoulder blades come together slightly.", "Push the floor away to spread shoulder blades apart.")),
         Exercise("e-prone-cobra", "Prone Cobra Hold", "Prone Cobra", 3, "20 sec", 40, "Posture, upper back, spinal control", "Keep the lift small. Think long spine, not high arch.", R.drawable.e_prone_cobra, exerciseTimerSeconds = 20, howTo = listOf("Lie face down with arms by your sides.", "Turn thumbs outward and gently squeeze shoulder blades.", "Lift chest slightly while keeping neck neutral.", "Hold and breathe steadily.")),
-        Exercise("e-wall-angels", "Wall Angels", "Wall Angels", 2, "10–12 reps", 45, "Posture, shoulders, upper back mobility", "Use a pain-free range. Keep ribs down and avoid forcing the shoulders.", R.drawable.e_wall_angels, howTo = listOf("Stand with your back near a wall and knees slightly bent.", "Bring arms to a goalpost shape if comfortable.", "Slide arms upward while keeping ribs down.", "Lower slowly and repeat."))
+        Exercise("e-back-extension-hold", "Back Extension Hold", "Back Extension Hold", 3, "15–20 sec", 40, "Lower back, glutes, spinal endurance", "Lift the chest only slightly and keep the neck long. This is a gentle hold, not a high arch.", R.drawable.e_back_extension_hold, exerciseTimerSeconds = 20, howTo = listOf("Lie face down with arms by your sides and legs long.", "Brace your glutes lightly and lift your chest a little off the floor.", "Keep your gaze down and your neck neutral.", "Hold for time, then lower slowly."))
     )
 )
 
-private val allWorkouts = listOf(workoutA, workoutB, workoutC, workoutD, workoutE)
+private val workoutF = Workout(
+    id = "F",
+    title = "Workout F • Mobility & Posture",
+    exercises = listOf(
+        Exercise("f-reverse-snow-angel", "Reverse Snow Angels", "Snow Angels", 2, "8–12 reps", 45, "Upper back mobility and shoulder control", "Move slowly. Keep arms low enough that your shoulders feel comfortable.", R.drawable.e_reverse_snow_angel, howTo = listOf("Lie face down with arms by your sides.", "Lift your chest and hands slightly.", "Sweep arms outward and overhead like making a snow angel.", "Return to the start position with control.")),
+        Exercise("f-prone-swimmers", "Prone Swimmers", "Prone Swimmers", 2, "8–10 reps", 45, "Upper back, shoulders, scapular control", "Sweep the arms slowly from overhead to your sides while keeping a light chest lift.", R.drawable.f_prone_swimmers, howTo = listOf("Lie face down with arms overhead.", "Lift your chest slightly off the floor.", "Sweep your arms down and back toward your hips like a swimming stroke.", "Return to the start position slowly and repeat.")),
+        Exercise("f-wall-angels", "Wall Angels", "Wall Angels", 2, "10–12 reps", 45, "Posture, shoulders, upper back mobility", "Use a pain-free range. Keep ribs down and avoid forcing the shoulders.", R.drawable.e_wall_angels, howTo = listOf("Stand with your back near a wall and knees slightly bent.", "Bring arms to a goalpost shape if comfortable.", "Slide arms upward while keeping ribs down.", "Lower slowly and repeat.")),
+        Exercise("f-open-book-rotation", "Open Book Rotation", "Open Book", 2, "8 reps per side", 30, "Thoracic mobility, chest opening, posture", "Keep knees stacked while rotating through the upper back, not the low back.", R.drawable.f_open_book_rotation, howTo = listOf("Lie on your side with knees bent and stacked.", "Extend both arms in front of you.", "Open the top arm across your body and rotate your chest toward the other side.", "Return slowly and repeat, then switch sides.")),
+        Exercise("f-cat-cow", "Cat-Cow", "Cat-Cow", 2, "8–12 slow reps", 30, "Spinal mobility, posture, back relief", "Move slowly and smoothly with your breath. Do not force the range.", R.drawable.f_cat_cow, howTo = listOf("Start on hands and knees.", "Round your back up gently and tuck the chin for the cat position.", "Then arch the back gently, lift the chest, and look slightly forward for the cow position.", "Continue alternating slowly."))
+    )
+)
+
+
+private val workoutG = Workout(
+    id = "G",
+    title = "Workout G • Legs & Core Stability",
+    exercises = listOf(
+        Exercise("g-side-lying-leg-raise", "Side-Lying Leg Raise", "Side Leg Raise", 2, "12–15 reps per side", 45, "Glute medius, hips, pelvis stability", "Keep your hips stacked and lift the top leg without rolling backward.", R.drawable.g_side_lying_leg_raise, howTo = listOf("Lie on your side with legs straight.", "Keep hips stacked and brace your core lightly.", "Lift the top leg slowly without rotating your body.", "Lower with control and switch sides.")),
+        Exercise("g-clamshell", "Clamshell", "Clamshell", 2, "12–15 reps per side", 45, "Side glutes and hip stability", "Keep feet together and open the top knee like a shell.", R.drawable.g_clamshell, howTo = listOf("Lie on your side with knees bent.", "Keep feet together and hips stacked.", "Open the top knee without rolling your pelvis backward.", "Close slowly and repeat, then switch sides.")),
+        Exercise("g-single-leg-glute-bridge", "Single-Leg Glute Bridge", "Single-Leg Bridge", 2, "8–12 reps per side", 60, "Glutes, hamstrings, pelvis control", "Keep hips level. Use regular glute bridge if this is too hard.", R.drawable.g_single_leg_glute_bridge, howTo = listOf("Lie on your back with one knee bent and the other leg lifted.", "Press through the heel of the working leg.", "Lift hips until your body forms a straight line.", "Lower slowly and repeat, then switch sides.")),
+        Exercise("g-wall-sit", "Wall Sit", "Wall Sit", 3, "20–30 sec", 45, "Quads, knees, leg endurance", "Keep back on the wall and knees comfortable. Do not go too low if knees hurt.", R.drawable.g_wall_sit, exerciseTimerSeconds = 30, howTo = listOf("Stand with your back against a wall.", "Slide down until your knees are bent comfortably.", "Keep feet flat and knees tracking over toes.", "Hold for time, then stand up slowly.")),
+        Exercise("g-tibialis-raise", "Tibialis Raise", "Tibialis Raise", 2, "15–20 reps", 45, "Front shins, ankles, knee support", "Lift toes toward your shins while heels stay on the floor.", R.drawable.g_tibialis_raise, howTo = listOf("Stand with your back near a wall and heels on the floor.", "Lean slightly back if needed for balance.", "Lift your toes up toward your shins.", "Lower slowly and repeat.")),
+        Exercise("g-hollow-body-hold", "Hollow Body Hold", "Hollow Hold", 3, "15–25 sec", 45, "Deep core, abs, body tension", "Keep lower back close to the floor. Bend knees if needed.", R.drawable.g_hollow_body_hold, exerciseTimerSeconds = 20, howTo = listOf("Lie on your back and press lower back gently to the floor.", "Lift shoulders and legs slightly.", "Reach arms overhead or forward depending on your level.", "Hold with steady breathing.")),
+        Exercise("g-heel-taps", "Heel Taps", "Heel Taps", 2, "12–16 reps per side", 45, "Abs, obliques, pelvis control", "Move from the ribs and waist, not by pulling the neck.", R.drawable.g_heel_taps, howTo = listOf("Lie on your back with knees bent and feet flat.", "Lift your shoulders slightly if comfortable.", "Reach one hand toward the same-side heel.", "Return to center and alternate sides."))
+    )
+)
+
+private val workoutH = Workout(
+    id = "H",
+    title = "Workout H • Mobility & Recovery",
+    exercises = listOf(
+        Exercise("h-childs-pose", "Child's Pose", "Child's Pose", 2, "30 sec", 30, "Back relaxation, hips, breathing", "Breathe slowly and let the back relax.", R.drawable.h_childs_pose, exerciseTimerSeconds = 30, howTo = listOf("Kneel on the floor with knees comfortable.", "Sit hips back toward your heels.", "Reach arms forward and lower your chest.", "Hold and breathe slowly.")),
+        Exercise("h-thread-the-needle", "Thread the Needle", "Thread Needle", 2, "8 reps per side", 30, "Upper back rotation and shoulder mobility", "Rotate gently. Do not force the shoulder.", R.drawable.h_thread_the_needle, howTo = listOf("Start on hands and knees.", "Slide one arm under the other arm across the floor.", "Let your upper back rotate gently.", "Return to start and switch sides.")),
+        Exercise("h-hip-flexor-stretch", "Hip Flexor Stretch", "Hip Flexor", 2, "30 sec per side", 30, "Hip flexors, pelvis position, lower back comfort", "Keep ribs down and squeeze the back glute gently.", R.drawable.h_hip_flexor_stretch, exerciseTimerSeconds = 30, howTo = listOf("Start in a half-kneeling lunge position.", "Tuck the pelvis slightly and squeeze the back glute.", "Shift forward gently until you feel the front of the hip.", "Hold, then switch sides.")),
+        Exercise("h-hamstring-stretch", "Hamstring Stretch", "Hamstring Stretch", 2, "30 sec per side", 30, "Hamstrings, hips, lower back comfort", "Keep the stretch mild. Do not bounce.", R.drawable.h_hamstring_stretch, exerciseTimerSeconds = 30, howTo = listOf("Sit or lie with one leg extended.", "Keep the back long and hinge gently at the hips.", "Stop when you feel a mild stretch behind the thigh.", "Hold and breathe, then switch sides.")),
+        Exercise("h-chest-doorway-stretch", "Chest Doorway Stretch", "Chest Stretch", 2, "30 sec", 30, "Chest, shoulders, posture", "Keep the stretch comfortable and avoid shoulder pinching.", R.drawable.h_chest_doorway_stretch, exerciseTimerSeconds = 30, howTo = listOf("Place forearms on a doorway or wall corner.", "Step one foot forward gently.", "Let the chest open without arching the lower back.", "Hold and breathe slowly.")),
+        Exercise("h-shoulder-cars", "Shoulder CARs", "Shoulder CARs", 2, "5 slow circles per side", 30, "Shoulder control and mobility", "Move slowly through a pain-free range.", R.drawable.h_shoulder_cars, howTo = listOf("Stand tall and brace your core lightly.", "Move one arm in a slow controlled circle.", "Keep ribs down and avoid shrugging.", "Repeat both directions, then switch sides.")),
+        Exercise("h-neck-side-stretch", "Neck Side Stretch", "Neck Stretch", 2, "20 sec per side", 30, "Neck, upper traps, relaxation", "Very gentle only. Do not pull hard on the head.", R.drawable.h_neck_side_stretch, exerciseTimerSeconds = 20, howTo = listOf("Sit or stand tall.", "Tilt one ear gently toward the same-side shoulder.", "Keep the opposite shoulder relaxed.", "Hold softly, then switch sides."))
+    )
+)
+
+
+private val workoutI = Workout(
+    id = "I",
+    title = "Workout I • Balance, Feet & Joints",
+    exercises = listOf(
+        Exercise("i-single-leg-stand", "Single-Leg Stand", "Single-Leg Stand", 2, "20–30 sec per side", 30, "Balance, feet, ankles, knee control", "Stand near a wall or chair if you need support.", R.drawable.i_single_leg_stand, exerciseTimerSeconds = 30, howTo = listOf("Stand tall with feet hip-width apart.", "Lift one foot slightly from the floor.", "Keep hips level and eyes forward.", "Hold for time, then switch sides.")),
+        Exercise("i-single-leg-rdl", "Single-Leg Romanian Deadlift", "Single-Leg RDL", 2, "8–10 reps per side", 45, "Hamstrings, glutes, balance, hip hinge", "Move slowly and keep your back long. Hold a wall if balance is difficult.", R.drawable.i_single_leg_rdl, howTo = listOf("Stand on one leg with a soft knee.", "Hinge at the hips and let the other leg reach back.", "Keep your spine long and hips square.", "Return to standing with control and switch sides.")),
+        Exercise("i-step-up", "Step-Up", "Step-Up", 2, "8–12 reps per side", 45, "Quads, glutes, knees, balance", "Use a stable step. Keep the knee tracking over the toes.", R.drawable.i_step_up, howTo = listOf("Place one foot fully on a stable step.", "Press through that foot and stand tall on the step.", "Control the lowering phase.", "Repeat and switch sides.")),
+        Exercise("i-lateral-lunge", "Lateral Lunge", "Lateral Lunge", 2, "8–10 reps per side", 45, "Side hips, inner thighs, knees, mobility", "Keep one leg straight and sit the hips back on the bending side.", R.drawable.i_lateral_lunge, howTo = listOf("Stand tall and step to one side.", "Bend the stepping knee and push hips back.", "Keep the other leg mostly straight.", "Push back to the start and repeat.")),
+        Exercise("i-cossack-squat", "Cossack Squat", "Cossack Squat", 2, "6–8 reps per side", 60, "Hip mobility, adductors, side leg strength", "Use a shallow range at first. Hold support if needed.", R.drawable.i_cossack_squat, howTo = listOf("Stand with feet wide.", "Shift weight to one side and bend that knee.", "Keep the other leg straight and heel down if possible.", "Return to center and alternate sides.")),
+        Exercise("i-ankle-circles", "Ankle Circles", "Ankle Circles", 2, "8 circles each direction per side", 30, "Ankles, feet, joint mobility", "Move slowly and make smooth circles.", R.drawable.i_ankle_circles, howTo = listOf("Stand or sit tall.", "Lift one foot slightly.", "Circle the ankle slowly in one direction.", "Reverse direction and switch sides.")),
+        Exercise("i-toe-raises-spreads", "Toe Raises / Toe Spreads", "Toe Raises", 2, "12–15 reps", 30, "Feet, toes, arch control, balance", "Keep the movement small and controlled.", R.drawable.i_toe_raises_spreads, howTo = listOf("Stand with feet flat.", "Lift the toes while keeping heels down.", "Spread the toes if possible.", "Relax and repeat."))
+    )
+)
+
+private val workoutJ = Workout(
+    id = "J",
+    title = "Workout J • Light Cardio & Conditioning",
+    exercises = listOf(
+        Exercise("j-march-in-place", "March in Place", "March in Place", 3, "45 sec", 30, "Light cardio, hips, coordination", "Keep it low impact and comfortable.", R.drawable.j_march_in_place, exerciseTimerSeconds = 45, howTo = listOf("Stand tall.", "Lift one knee, then the other like marching.", "Swing arms naturally.", "Keep breathing steady.")),
+        Exercise("j-step-touch", "Step Touch", "Step Touch", 3, "45 sec", 30, "Light cardio, coordination, hips", "Step side to side without jumping.", R.drawable.j_step_touch, exerciseTimerSeconds = 45, howTo = listOf("Stand tall with soft knees.", "Step one foot to the side.", "Bring the other foot in to tap.", "Continue side to side at an easy pace.")),
+        Exercise("j-low-impact-jumping-jack", "Low-Impact Jumping Jack", "Low-Impact Jack", 3, "30–45 sec", 30, "Cardio, shoulders, hips", "No jumping. Step out one side at a time.", R.drawable.j_low_impact_jumping_jack, exerciseTimerSeconds = 45, howTo = listOf("Stand tall with arms by your sides.", "Step one foot out while raising arms.", "Step back to center.", "Alternate sides smoothly.")),
+        Exercise("j-shadow-boxing", "Shadow Boxing Light", "Shadow Boxing", 3, "45 sec", 30, "Cardio, shoulders, core rotation", "Keep punches light and controlled.", R.drawable.j_shadow_boxing, exerciseTimerSeconds = 45, howTo = listOf("Stand with feet comfortable.", "Keep hands near chest.", "Punch lightly forward and alternate arms.", "Move smoothly and breathe.")),
+        Exercise("j-high-knees-low-impact", "High Knees Low Impact", "Low-Impact Knees", 3, "30–45 sec", 30, "Cardio, hip flexors, core", "Lift knees without bouncing or jumping.", R.drawable.j_high_knees_low_impact, exerciseTimerSeconds = 45, howTo = listOf("Stand tall.", "Lift one knee toward hip height if comfortable.", "Lower it and lift the other knee.", "Keep the pace controlled.")),
+        Exercise("j-standing-cross-crawl", "Standing Cross Crawl", "Cross Crawl", 2, "12 reps per side", 30, "Coordination, core, balance", "Move slowly and keep balance first.", R.drawable.j_standing_cross_crawl, howTo = listOf("Stand tall.", "Lift one knee and bring the opposite elbow toward it.", "Return to standing.", "Alternate sides with control.")),
+        Exercise("j-bear-plank-hold", "Bear Plank Hold", "Bear Plank", 3, "15–25 sec", 45, "Core, shoulders, quads", "Keep knees close to the floor and back flat.", R.drawable.j_bear_plank_hold, exerciseTimerSeconds = 20, howTo = listOf("Start on hands and knees.", "Tuck toes and lift knees slightly from the floor.", "Keep back flat and brace your core.", "Hold for time, then lower slowly."))
+    )
+)
+private val allWorkouts = listOf(workoutA, workoutB, workoutC, workoutD, workoutE, workoutF, workoutG, workoutH, workoutI, workoutJ)
 
 @Composable
 fun StrengthMachinesDashboard() {
@@ -448,7 +517,7 @@ private fun MobileHeader(selectedWorkoutId: String, onWorkoutSelect: (String) ->
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("A", "B", "C", "D", "E").forEach { id ->
+            listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J").forEach { id ->
                 WorkoutTab(id, selectedWorkoutId == id, Modifier.weight(1f)) { onWorkoutSelect(id) }
             }
         }
@@ -489,7 +558,7 @@ private fun DashboardContent(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("A", "B", "C", "D", "E").forEach { id ->
+                    listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J").forEach { id ->
                         WorkoutTab(id, selectedWorkoutId == id) { onWorkoutSelect(id) }
                     }
                 }
@@ -688,7 +757,7 @@ private fun AboutScreen() {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("About this program", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
             Text("This Android version uses Jetpack Compose: responsive grid cards, local images, timers, saved progress, and automatic completion after the final timer.", color = muted)
-            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard. Workout C adds outdoor-machine exercises from your uploaded equipment photos, and Workout D adds no-equipment home-friendly full-body exercises, and Workout E focuses on back/posture.", color = muted)
+            Text("On a phone it becomes a stacked layout. On a tablet it can show a sidebar and multi-column workout grid like the web dashboard. Workout C adds outdoor-machine exercises from your uploaded equipment photos, and Workout D adds no-equipment home-friendly full-body exercises, Workout E focuses on back strength, Workout F adds posture mobility, Workout G adds legs and core stability, Workout H adds recovery stretching, Workout I adds balance/feet/joints, and Workout J adds light cardio/conditioning.", color = muted)
         }
     }
 }
